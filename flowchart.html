@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>音声付きスライド動画 制作フローチャート | muse-slidevideo</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-subtle: #f7f9fb;
+    --ink: #16202a;
+    --ink-muted: #425263;
+    --ink-soft: #4e5f70;
+    --border: #9aa9b8;
+    --border-strong: #627487;
+    --connector: #5f7285;
+    --phase-rail: #c4d0dc;
+    --phase-bg: #e9eef4;
+    --phase-ink: #1e3247;
+    --phase-accent: #274463;
+
+    --step-badge-bg: #26384b;
+    --step-badge-ink: #ffffff;
+
+    --num-bg: #edf1f5;
+    --num-ink: #1e2e3d;
+    --num-border: #8fa0b0;
+
+    --dec-bg: #eef5fc;
+    --dec-border: #2563a6;
+    --dec-ink: #163d69;
+    --dec-badge-bg: #1e4f8a;
+    --dec-badge-ink: #ffffff;
+    --dec-sub-bg: #ffffff;
+
+    --gate-bg: #fff8e6;
+    --gate-border: #a16207;
+    --gate-ink: #6b3b09;
+    --gate-badge-bg: #8a4f06;
+    --gate-badge-ink: #ffffff;
+
+    --char-bg: #fcf0f5;
+    --char-border: #9e3060;
+    --char-ink: #6d1c40;
+    --char-badge-bg: #8c2452;
+    --char-badge-ink: #ffffff;
+    --char-sub-bg: #ffffff;
+
+    --end-bg: #ebf7ef;
+    --end-border: #246f43;
+    --end-ink: #134a2b;
+    --end-badge-bg: #1e5e39;
+    --end-badge-ink: #ffffff;
+
+    --skip-bg: #eef2f6;
+    --skip-ink: #364759;
+    --skip-border: #6f8295;
+
+    --radius-card: 0.75rem;
+    --radius-dec: 0.25rem;
+    --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgb(22 32 42 / 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10161d;
+      --surface: #18212b;
+      --surface-subtle: #1f2a36;
+      --ink: #eef2f6;
+      --ink-muted: #c2cdd9;
+      --ink-soft: #b2bfd0;
+      --border: #4d6073;
+      --border-strong: #8799ab;
+      --connector: #8ea0b2;
+      --phase-rail: #3a4c5e;
+      --phase-bg: #1f2c3a;
+      --phase-ink: #d9e6f2;
+      --phase-accent: #90b8e0;
+
+      --step-badge-bg: #d7e2ec;
+      --step-badge-ink: #101922;
+
+      --num-bg: #23303d;
+      --num-ink: #e4ebf2;
+      --num-border: #6a7f94;
+
+      --dec-bg: #142538;
+      --dec-border: #68a5ea;
+      --dec-ink: #d4e8ff;
+      --dec-badge-bg: #8fc0f5;
+      --dec-badge-ink: #0c1f33;
+      --dec-sub-bg: #1b2d42;
+
+      --gate-bg: #2c210b;
+      --gate-border: #e0aa3e;
+      --gate-ink: #ffe8b0;
+      --gate-badge-bg: #f0be59;
+      --gate-badge-ink: #241703;
+
+      --char-bg: #2d1723;
+      --char-border: #df7aa6;
+      --char-ink: #ffd9e9;
+      --char-badge-bg: #ed99be;
+      --char-badge-ink: #2a0d1b;
+      --char-sub-bg: #361c2a;
+
+      --end-bg: #13281c;
+      --end-border: #5dc188;
+      --end-ink: #d3f5e1;
+      --end-badge-bg: #79d49f;
+      --end-badge-ink: #0d2618;
+
+      --skip-bg: #1d2732;
+      --skip-ink: #cfd9e3;
+      --skip-border: #7a8fa3;
+
+      --shadow-card: none;
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 2.75rem) clamp(0.875rem, 2.5vw, 1.75rem) 3.5rem;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .page {
+    inline-size: 100%;
+    max-inline-size: 64rem;
+    margin-inline: auto;
+  }
+
+  /* ---------- Header ---------- */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.125rem, 3vw, 2.25rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--phase-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.05rem + 1.8vw, 2.125rem);
+    line-height: 1.28;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .lead {
+    margin: 0.65rem 0 0;
+    max-inline-size: 56ch;
+    font-size: clamp(0.9375rem, 0.9rem + 0.25vw, 1.03125rem);
+    line-height: 1.65;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 1.125rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .meta-strip li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-strip strong {
+    font-weight: 700;
+  }
+
+  /* Legend */
+  .legend-wrap {
+    margin-block-start: 1.25rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .legend-title {
+    margin: 0 0 0.55rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .swatch {
+    flex: none;
+    inline-size: 1.375rem;
+    block-size: 0.9375rem;
+    display: inline-block;
+  }
+
+  .swatch-normal {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 0.3rem;
+  }
+
+  .swatch-dec {
+    background: var(--dec-bg);
+    border: 1.5px solid var(--dec-border);
+    border-radius: 0.125rem;
+  }
+
+  .swatch-gate {
+    background: var(--gate-bg);
+    border: 1.5px solid var(--gate-border);
+    border-inline-start-width: 5px;
+    border-radius: 0.25rem;
+  }
+
+  .swatch-char {
+    background: var(--char-bg);
+    border: 1.5px dashed var(--char-border);
+    border-inline-start: 4px solid var(--char-border);
+    border-radius: 0.3rem;
+  }
+
+  .swatch-end {
+    background: var(--end-bg);
+    border: 2px solid var(--end-border);
+    border-radius: 999px;
+  }
+
+  /* ---------- Flow / Phase ---------- */
+  .flow {
+    margin-block-start: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .phase {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem) clamp(0.9rem, 2.5vw, 1.75rem) clamp(1.25rem, 2.5vw, 1.75rem);
+    box-shadow: var(--shadow-card);
+  }
+
+  .phase-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    margin-block-end: 1.125rem;
+    padding-block-end: 0.65rem;
+    border-block-end: 2px solid var(--phase-rail);
+  }
+
+  .phase-num {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.3rem;
+    background: var(--phase-bg);
+    border: 1px solid var(--phase-accent);
+    color: var(--phase-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .phase-header h2 {
+    margin: 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .phase-scope {
+    margin-inline-start: auto;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Phase-to-phase connector */
+  .phase-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-block: 0.15rem;
+  }
+
+  .phase-link svg {
+    display: block;
+    inline-size: 2rem;
+    block-size: 2.25rem;
+    color: var(--connector);
+  }
+
+  /* Inside-phase vertical stack */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .arrow-v {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    block-size: 1.875rem;
+  }
+
+  .arrow-v svg {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.875rem;
+    color: var(--connector);
+  }
+
+  /* ---------- Cards / Nodes ---------- */
+  .node {
+    min-inline-size: 0;
+    position: relative;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    padding: 0.9rem 1.125rem;
+    color: var(--ink);
+  }
+
+  .node-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.6rem;
+    margin-block-end: 0.35rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.3rem;
+    background: var(--step-badge-bg);
+    color: var(--step-badge-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge svg {
+    display: block;
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    flex: none;
+  }
+
+  .badge-alt {
+    background: var(--surface);
+    color: var(--gate-ink);
+    border: 1.5px solid var(--gate-border);
+  }
+
+  .node h3 {
+    margin: 0;
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.09375rem);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .node p {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.62;
+    color: var(--ink-muted);
+    overflow-wrap: break-word;
+  }
+
+  .node p strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .title-br {
+    display: inline-block;
+  }
+
+  .num {
+    display: inline-block;
+    padding: 0.02rem 0.32rem;
+    margin-inline: 0.04rem;
+    border-radius: 0.28rem;
+    background: var(--num-bg);
+    border: 1px solid var(--num-border);
+    color: var(--num-ink);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Decision node */
+  .node-dec {
+    background: var(--dec-bg);
+    border: 2px solid var(--dec-border);
+    border-radius: var(--radius-dec);
+    color: var(--dec-ink);
+  }
+
+  .node-dec .badge {
+    background: var(--dec-badge-bg);
+    color: var(--dec-badge-ink);
+  }
+
+  .node-dec h3 {
+    color: var(--dec-ink);
+  }
+
+  .node-dec p {
+    color: var(--ink);
+  }
+
+  /* Gate / Confirmation node */
+  .node-gate {
+    background: var(--gate-bg);
+    border: 1.5px solid var(--gate-border);
+    border-inline-start-width: 6px;
+    border-radius: 0.5rem;
+    color: var(--gate-ink);
+  }
+
+  .node-gate .badge {
+    background: var(--gate-badge-bg);
+    color: var(--gate-badge-ink);
+  }
+
+  .node-gate h3 {
+    color: var(--gate-ink);
+  }
+
+  .node-gate p {
+    color: var(--ink);
+  }
+
+  /* Character-only optional node */
+  .node-char {
+    background: var(--char-bg);
+    border: 2px dashed var(--char-border);
+    border-inline-start: 6px solid var(--char-border);
+    border-radius: var(--radius-card);
+    color: var(--char-ink);
+  }
+
+  .node-char .badge {
+    background: var(--char-badge-bg);
+    color: var(--char-badge-ink);
+  }
+
+  .node-char h3 {
+    color: var(--char-ink);
+  }
+
+  .node-char p {
+    color: var(--ink);
+  }
+
+  /* End / Finish node */
+  .node-end {
+    background: var(--end-bg);
+    border: 2.5px solid var(--end-border);
+    border-radius: 1rem;
+    text-align: center;
+    padding: 1.125rem 1.25rem;
+    color: var(--end-ink);
+  }
+
+  .node-end .node-top {
+    justify-content: center;
+  }
+
+  .node-end .badge {
+    background: var(--end-badge-bg);
+    color: var(--end-badge-ink);
+  }
+
+  .node-end h3 {
+    color: var(--end-ink);
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  }
+
+  .node-end p {
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+
+  /* Check items inside Gate 00 */
+  .check-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .check-list li {
+    min-inline-size: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--gate-border);
+    background: var(--surface);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .check-list li strong {
+    display: block;
+    color: var(--gate-ink);
+    font-size: 0.8125rem;
+    margin-block-end: 0.1rem;
+  }
+
+  .node-note {
+    margin-block-start: 0.55rem;
+    font-size: 0.8125rem;
+    color: var(--gate-ink);
+    font-weight: 600;
+  }
+
+  /* ---------- Branch Grids & SVG Fork/Merge ---------- */
+  .fork-svg,
+  .merge-svg {
+    display: none;
+    inline-size: 100%;
+    block-size: 1.75rem;
+    color: var(--connector);
+  }
+
+  .branch-grid {
+    display: grid;
+    gap: 0.625rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .branch-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .branch-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .branch-card {
+    min-inline-size: 0;
+    background: var(--dec-sub-bg);
+    border: 1.5px solid var(--dec-border);
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .branch-card.is-std {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+
+  .branch-card.is-char {
+    background: var(--char-bg);
+    border: 2px dashed var(--char-border);
+    border-inline-start: 5px solid var(--char-border);
+  }
+
+  .branch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-end: 0.25rem;
+  }
+
+  .branch-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 0.25rem;
+    background: var(--dec-badge-bg);
+    color: var(--dec-badge-ink);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .branch-card.is-std .branch-key {
+    background: var(--step-badge-bg);
+    color: var(--step-badge-ink);
+  }
+
+  .branch-card.is-char .branch-key {
+    background: var(--char-badge-bg);
+    color: var(--char-badge-ink);
+  }
+
+  .branch-card h4 {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .branch-card.is-char h4 {
+    color: var(--char-ink);
+  }
+
+  .branch-card p {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .branch-card.is-char p {
+    color: var(--ink);
+  }
+
+  .branch-card.is-wide {
+    border-width: 1.5px;
+    border-color: var(--dec-border);
+    background: var(--surface);
+  }
+
+  .check-route {
+    margin: 0.45rem 0 0;
+    padding: 0.4rem 0.55rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .check-route strong {
+    color: var(--gate-ink);
+  }
+
+  /* ---------- Substep Mini-Flows (Step 0 & Step 2) ---------- */
+  .substeps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .substeps li {
+    position: relative;
+    min-inline-size: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  .substeps li.is-char-sub {
+    background: var(--char-bg);
+    border: 1.5px dashed var(--char-border);
+  }
+
+  .sub-idx {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--step-badge-bg);
+    color: var(--step-badge-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-block-start: 0.06rem;
+  }
+
+  .substeps li.is-char-sub .sub-idx {
+    background: var(--char-badge-bg);
+    color: var(--char-badge-ink);
+  }
+
+  .sub-body {
+    min-inline-size: 0;
+  }
+
+  .sub-body strong {
+    display: block;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .sub-body span {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    margin-block-start: 0.1rem;
+  }
+
+  .substeps li.is-char-sub .sub-body span {
+    color: var(--char-ink);
+  }
+
+  .inline-tip {
+    margin: 0.6rem 0 0;
+    padding: 0.45rem 0.65rem;
+    border-inline-start: 3px solid var(--border-strong);
+    background: var(--surface-subtle);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .inline-tip strong {
+    color: var(--ink);
+  }
+
+  /* ---------- Step 1 Slide Wireframe Diagram ---------- */
+  .step1-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+    align-items: center;
+  }
+
+  .slide-mock {
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    max-inline-size: 19rem;
+    justify-self: center;
+    border: 2px solid var(--border-strong);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    padding: 0.5rem;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 0.35rem;
+    position: relative;
+  }
+
+  .slide-mock-top {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0.25rem 0.35rem;
+    gap: 0.2rem;
+    color: var(--ink);
+  }
+
+  .slide-mock-res {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--phase-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide-mock-label {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+
+  .slide-mock-char {
+    position: absolute;
+    inset-inline-end: 0.55rem;
+    inset-block-end: 0.55rem;
+    inline-size: 4.1rem;
+    block-size: 4.1rem;
+    border-radius: 0.5rem;
+    border: 1.5px dashed var(--char-border);
+    background: var(--char-bg);
+    color: var(--char-ink);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.2rem;
+  }
+
+  .slide-mock-safe {
+    margin-inline-end: 4.45rem;
+    padding: 0.22rem 0.35rem;
+    border: 1.5px solid var(--gate-border);
+    border-radius: 0.25rem;
+    background: var(--gate-bg);
+    color: var(--gate-ink);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .mock-caption {
+    margin: 0.35rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  /* ---------- Step 4 Gate Box & Bypass Lane ---------- */
+  .inner-gate {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-start: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.45rem;
+    border: 1.5px solid var(--gate-border);
+    border-inline-start-width: 5px;
+    background: var(--gate-bg);
+    color: var(--gate-ink);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .inner-gate svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    margin-block-start: 0.15rem;
+  }
+
+  .inner-gate strong {
+    color: var(--gate-ink);
+  }
+
+  .bypass-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bypass-fork,
+  .bypass-merge {
+    display: none;
+  }
+
+  .bypass-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .bypass-rail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px dashed var(--skip-border);
+    background: var(--skip-bg);
+    color: var(--skip-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .bypass-rail-line {
+    display: none;
+  }
+
+  /* ---------- Detail Specs Grid (Step 5 / 6 / 7) ---------- */
+  .spec-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  .spec-row li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-row strong {
+    color: var(--ink);
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-block-start: 1.5rem;
+    padding: 0.875rem 1rem;
+    border-block-start: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .footer p {
+    margin: 0;
+  }
+
+  /* ---------- Desktop Enhancements ---------- */
+  @media (min-width: 720px) {
+    .fork-svg,
+    .merge-svg {
+      display: block;
+    }
+
+    .branch-grid {
+      margin-block-start: 0;
+    }
+
+    .branch-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+
+    .branch-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+
+    .arrow-v.is-branch-gap {
+      display: none;
+    }
+
+    .step1-layout {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+      gap: 1.25rem;
+    }
+
+    /* Bypass lane beside Step 4 (exact CSS orthogonal connectors) */
+    .bypass-fork,
+    .bypass-merge {
+      display: block;
+      position: relative;
+      block-size: 2rem;
+    }
+
+    .bypass-fork::before {
+      /* Stem from center (50%) down to junction bar */
+      content: "";
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-start: 0;
+      block-size: 0.875rem;
+      border-inline-start: 2px solid var(--connector);
+      transform: translateX(-50%);
+    }
+
+    .bypass-fork::after {
+      /* Horizontal bar connecting bypass lane (4.375rem) to Step 4 center (50% + 4.875rem) */
+      content: "";
+      position: absolute;
+      inset-block-start: 0.875rem;
+      inset-inline-start: 4.375rem;
+      inset-inline-end: calc(50% - 4.875rem);
+      block-size: 0;
+      border-block-start: 2px solid var(--connector);
+    }
+
+    .bypass-fork-left {
+      position: absolute;
+      inset-inline-start: 4.375rem;
+      inset-block-start: 0.875rem;
+      inset-block-end: 0;
+      border-inline-start: 2px dashed var(--skip-border);
+      transform: translateX(-50%);
+    }
+
+    .bypass-fork-right {
+      position: absolute;
+      inset-inline-start: calc(50% + 4.875rem);
+      inset-block-start: 0.875rem;
+      inset-block-end: 0;
+      inline-size: 0;
+      border-inline-start: 2px solid var(--connector);
+      transform: translateX(-50%);
+    }
+
+    .bypass-fork-right::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 1px;
+      inset-inline-start: -5px;
+      inline-size: 8px;
+      block-size: 8px;
+      border-inline-end: 2px solid var(--connector);
+      border-block-end: 2px solid var(--connector);
+      transform: rotate(45deg);
+    }
+
+    .bypass-merge::before {
+      /* Horizontal bar rejoining bypass lane (4.375rem) and Step 4 center (50% + 4.875rem) */
+      content: "";
+      position: absolute;
+      inset-block-start: 0.875rem;
+      inset-inline-start: 4.375rem;
+      inset-inline-end: calc(50% - 4.875rem);
+      block-size: 0;
+      border-block-start: 2px solid var(--connector);
+    }
+
+    .bypass-merge::after {
+      /* Down stem from center (50%) into Step 5 */
+      content: "";
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-start: 0.875rem;
+      inset-block-end: 0.125rem;
+      border-inline-start: 2px solid var(--connector);
+      transform: translateX(-50%);
+    }
+
+    .bypass-merge-left {
+      position: absolute;
+      inset-inline-start: 4.375rem;
+      inset-block-start: 0;
+      block-size: 0.875rem;
+      border-inline-start: 2px dashed var(--skip-border);
+      transform: translateX(-50%);
+    }
+
+    .bypass-merge-right {
+      position: absolute;
+      inset-inline-start: calc(50% + 4.875rem);
+      inset-block-start: 0;
+      block-size: 0.875rem;
+      border-inline-start: 2px solid var(--connector);
+      transform: translateX(-50%);
+    }
+
+    .bypass-merge-head {
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block-end: 2px;
+      inline-size: 8px;
+      block-size: 8px;
+      border-inline-end: 2px solid var(--connector);
+      border-block-end: 2px solid var(--connector);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .arrow-v.is-bypass-gap {
+      display: none;
+    }
+
+    .bypass-wrap {
+      grid-template-columns: 8.75rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .bypass-rail {
+      position: relative;
+      flex-direction: column;
+      justify-content: center;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0.5rem 0;
+    }
+
+    .bypass-rail-line {
+      display: block;
+      position: absolute;
+      inset-inline-start: 50%;
+      inset-block: 0;
+      inline-size: 0;
+      border-inline-start: 2px dashed var(--skip-border);
+      transform: translateX(-50%);
+    }
+
+    .bypass-rail-label {
+      position: relative;
+      z-index: 1;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.45rem;
+      border: 1.5px solid var(--skip-border);
+      background: var(--skip-bg);
+      color: var(--skip-ink);
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .bypass-rail-arrow {
+      display: none;
+    }
+  }
+
+  @media (min-width: 840px) {
+    .substeps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .substeps li {
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.6rem 0.6rem;
+    }
+
+    /* Horizontal flow arrows between substeps */
+    .substeps li:not(:last-child)::after {
+      content: "›";
+      position: absolute;
+      inset-inline-end: -0.625rem;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--connector);
+    }
+  }
+
+  @media (max-width: 719px) {
+    .phase-scope {
+      margin-inline-start: 0;
+    }
+
+    .bypass-rail-arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .slide-mock {
+      max-inline-size: 100%;
+    }
+  }
+
+  /* ---------- Forced Colors Mode ---------- */
+  @media (forced-colors: active) {
+    .node,
+    .branch-card,
+    .phase,
+    .hero,
+    .check-list li,
+    .substeps li,
+    .slide-mock,
+    .slide-mock-safe,
+    .slide-mock-char,
+    .inner-gate,
+    .bypass-rail-label {
+      border-color: CanvasText;
+    }
+
+    .badge,
+    .branch-key,
+    .sub-idx {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* ---------- Print ---------- */
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+    }
+    .phase, .hero {
+      box-shadow: none;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow">muse-slidevideo</p>
+    <h1><span class="title-br">音声付きスライド動画</span> <span class="title-br">制作フローチャート</span></h1>
+    <p class="lead">
+      専門の動画編集ソフトを使わず、AIとの対話だけで「スライド＋固定声ナレーション＋字幕入りMP4」を作る全体の流れです（工程00〜8）。分岐と確認ポイントを先に押さえて進められます。
+    </p>
+
+    <ul class="meta-strip" aria-label="全体の要点">
+      <li><span>対象範囲</span><strong>工程00〜8</strong></li>
+      <li><span>おまかせ確認</span><strong>4回（出発点Aは3回）</strong></li>
+      <li><span>出力形式</span><strong>MP4（1280×720）＋SRT</strong></li>
+      <li><span>端末</span><strong>スマホ・PCどちらでも進行可</strong></li>
+    </ul>
+
+    <div class="legend-wrap">
+      <p class="legend-title">図の見方（色と形で役割を区別しています）</p>
+      <ul class="legend">
+        <li><span class="swatch swatch-normal" aria-hidden="true"></span>通常工程（角丸枠・白）</li>
+        <li><span class="swatch swatch-dec" aria-hidden="true"></span>分岐の決定（角枠・青＋ひし形）</li>
+        <li><span class="swatch swatch-gate" aria-hidden="true"></span>確認ポイント・関門（左太帯・黄＋盾）</li>
+        <li><span class="swatch swatch-char" aria-hidden="true"></span>ミニキャラ付きのみ（破線・桃）</li>
+        <li><span class="swatch swatch-end" aria-hidden="true"></span>完成（太枠・緑＋チェック）</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="flow">
+
+    <!-- ==================== PHASE 1 ==================== -->
+    <section class="phase" aria-labelledby="phase1-title">
+      <div class="phase-header">
+        <span class="phase-num">Phase 1</span>
+        <h2 id="phase1-title">準備と方針決め</h2>
+        <span class="phase-scope">事前チェック・工程00・3つの分岐</span>
+      </div>
+
+      <div class="stack">
+
+        <!-- 部品チェック -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">事前確認</span>
+            <h3>部品チェック 第1段階</h3>
+          </div>
+          <p>存在確認だけ（読み取り専用）。インストールやテスト生成はまだしません。使わない部品の導入や、動画生成の使用枠の先行消費を避けます。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程00 必須確認 -->
+        <div class="node node-gate">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+              </svg>
+              必須確認・関門
+            </span>
+            <h3>工程00 社外秘チェック</h3>
+          </div>
+          <ul class="check-list">
+            <li><strong>① Museへ資料を入れてよいか</strong>社外秘の資料を入れてよいか、組織の決まりを確認</li>
+            <li><strong>② AI側で完結する処理</strong>TTSやffmpeg等はAI側の環境で動作（さらに外へ出ない）</li>
+            <li><strong>③ 外部の生成サービスへ送るもの</strong>キャラ希望時のみ。参考画像の権利・送信可否を確認</li>
+          </ul>
+          <p class="node-note">※ 資料が先に届いていた場合も、作業や外部送信の前に必ず確認します。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 分岐1: 出発点 A / B / C -->
+        <div>
+          <div class="node node-dec">
+            <div class="node-top">
+              <span class="badge">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="8,1.5 14.5,8 8,14.5 1.5,8"/>
+                </svg>
+                分岐 1
+              </span>
+              <h3>出発点はどれ？</h3>
+            </div>
+            <p>題材・スライド枚数・おおよその尺もここで聞きます。</p>
+          </div>
+
+          <svg class="fork-svg" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="300" y1="0" x2="300" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="100" y1="14" x2="500" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="100" y1="14" x2="100" y2="28" vector-effect="non-scaling-stroke"/>
+            <line x1="300" y1="14" x2="300" y2="28" vector-effect="non-scaling-stroke"/>
+            <line x1="500" y1="14" x2="500" y2="28" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="branch-grid branch-grid-3">
+            <div class="branch-card">
+              <div class="branch-head">
+                <span class="branch-key">A</span>
+                <h4>既存スライド</h4>
+              </div>
+              <p>PDFで取り込む（ノートはPPTXかテキストで別に）。<span class="num">4:3</span>や重なりも確認。おまかせ時は確認<span class="num">3回</span>。</p>
+            </div>
+            <div class="branch-card">
+              <div class="branch-head">
+                <span class="branch-key">B</span>
+                <h4>既存資料から作り直す</h4>
+              </div>
+              <p>内容はあるが、見やすさや構成を整えたい場合。HTMLスライドで制作します。</p>
+            </div>
+            <div class="branch-card">
+              <div class="branch-head">
+                <span class="branch-key">C</span>
+                <h4>ゼロから</h4>
+              </div>
+              <p>資料整理から始め、構成案・HTMLスライド・原稿を順に進めます。</p>
+            </div>
+          </div>
+
+          <svg class="merge-svg" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="100" y1="0" x2="100" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="300" y1="0" x2="300" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="500" y1="0" x2="500" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="100" y1="14" x2="500" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="300" y1="14" x2="300" y2="26" vector-effect="non-scaling-stroke"/>
+            <polyline points="295,21 300,27 305,21" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <div class="arrow-v is-branch-gap" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 分岐2: ミニキャラ有無 -->
+        <div>
+          <div class="node node-dec">
+            <div class="node-top">
+              <span class="badge">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="8,1.5 14.5,8 8,14.5 1.5,8"/>
+                </svg>
+                分岐 2
+              </span>
+              <h3>ミニキャラを付ける？</h3>
+            </div>
+            <p>
+              先に注意を伝えます：動画生成の使用枠と、動画の長さによっては作れないことがあります。目安は実効尺ベース（上限<span class="num">20秒</span>・1枚<span class="num">25〜60秒</span>なら<span class="num">2〜4本/枚</span>、再生成の余裕＋<span class="num">2〜3割</span>）。
+            </p>
+          </div>
+
+          <svg class="fork-svg" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="300" y1="0" x2="300" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="150" y1="14" x2="450" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="150" y1="14" x2="150" y2="28" vector-effect="non-scaling-stroke"/>
+            <line x1="450" y1="14" x2="450" y2="28" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="branch-grid branch-grid-2">
+            <div class="branch-card is-std">
+              <div class="branch-head">
+                <span class="branch-key">付けない</span>
+                <h4>標準モード</h4>
+              </div>
+              <p>スライド＋声＋字幕だけ。キャラ窓は作らず、工程4もスキップします。まず1本試すときのおすすめ。</p>
+            </div>
+            <div class="branch-card is-char">
+              <div class="branch-head">
+                <span class="branch-key">付ける</span>
+                <h4>ミニキャラ付きモード</h4>
+              </div>
+              <p>右下にキャラ窓を予約し、小芝居クリップを作ります（外部生成・残枠の確認が必須）。</p>
+            </div>
+          </div>
+
+          <svg class="merge-svg" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="150" y1="0" x2="150" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="450" y1="0" x2="450" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="150" y1="14" x2="450" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="300" y1="14" x2="300" y2="26" vector-effect="non-scaling-stroke"/>
+            <polyline points="295,21 300,27 305,21" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <div class="arrow-v is-branch-gap" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 分岐3: 進め方 -->
+        <div>
+          <div class="node node-dec">
+            <div class="node-top">
+              <span class="badge">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="8,1.5 14.5,8 8,14.5 1.5,8"/>
+                </svg>
+                分岐 3
+              </span>
+              <h3>進め方は？</h3>
+            </div>
+            <p>制作に入ってからの確認頻度を選びます（おまかせは大きな確認<span class="num">4回</span>／Aは<span class="num">3回</span>、じっくりは工程ごと）。</p>
+          </div>
+
+          <svg class="fork-svg" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="300" y1="0" x2="300" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="150" y1="14" x2="450" y2="14" vector-effect="non-scaling-stroke"/>
+            <line x1="150" y1="14" x2="150" y2="28" vector-effect="non-scaling-stroke"/>
+            <line x1="450" y1="14" x2="450" y2="28" vector-effect="non-scaling-stroke"/>
+          </svg>
+
+          <div class="branch-grid branch-grid-2">
+            <div class="branch-card is-wide">
+              <div class="branch-head">
+                <span class="branch-key">おまかせ</span>
+                <h4>初心者向けの標準</h4>
+              </div>
+              <p>大きな確認は<span class="num">4回</span>（出発点Aは構成案を省き<span class="num">3回</span>）。</p>
+              <div class="check-route">
+                <strong>B・C：</strong>①構成案 → ②スライドと台本 → ③声と話し方 → ④完成動画<br>
+                <strong>A：</strong>①スライドと台本 → ②声と話し方 → ③完成動画
+              </div>
+            </div>
+            <div class="branch-card is-wide">
+              <div class="branch-head">
+                <span class="branch-key">じっくり</span>
+                <h4>作り慣れた人向け</h4>
+              </div>
+              <p>各工程で確認を挟みます。本編音声の読み確認（工程2）や動画プロンプト定稿（工程4）も都度すり合わせます。</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="phase-link" aria-hidden="true">
+      <svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="16" y1="2" x2="16" y2="30" vector-effect="non-scaling-stroke"/>
+        <polyline points="9,23 16,31 23,23" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <!-- ==================== PHASE 2 ==================== -->
+    <section class="phase" aria-labelledby="phase2-title">
+      <div class="phase-header">
+        <span class="phase-num">Phase 2</span>
+        <h2 id="phase2-title">構成・スライド・台本</h2>
+        <span class="phase-scope">工程0〜1</span>
+      </div>
+
+      <div class="stack">
+
+        <!-- 工程0 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 0</span>
+            <h3>前段（資料整理から台本まで）</h3>
+          </div>
+          <ol class="substeps">
+            <li>
+              <span class="sub-idx">1</span>
+              <span class="sub-body"><strong>テーマ・対象・尺とモードの最終確定</strong><span>枚数と尺から残枠を再確認</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">2</span>
+              <span class="sub-body"><strong>資料整理</strong><span>主にC（必要ならB／Aは原則省略）</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">3</span>
+              <span class="sub-body"><strong>構成案</strong><span>B・Cのみ（Aでは作らない）</span></span>
+            </li>
+            <li class="is-char-sub">
+              <span class="sub-idx">4</span>
+              <span class="sub-body"><strong>基準画像</strong><span>キャラ付きのみ（口を閉じた笑顔）</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">5</span>
+              <span class="sub-body"><strong>スライド文言とナレーション原稿</strong><span>表示用を文単位で用意</span></span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 確認① (B・C) -->
+        <div class="node node-gate">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+              </svg>
+              確認①（B・C）
+            </span>
+            <span class="badge badge-alt">出発点Aは省略</span>
+            <h3>構成案（＋キャラ付きなら基準画像）</h3>
+          </div>
+          <p>スライド単位の見出し・図解の形・キーメッセージ・根拠資料を確認します。ミニキャラ付きの場合は、基準画像の確認もここで行います。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程1 -->
+        <div class="node">
+          <div class="step1-layout">
+            <div>
+              <div class="node-top">
+                <span class="badge">工程 1</span>
+                <h3>スライド</h3>
+              </div>
+              <p>HTMLスライド（出発点Aは取り込み済み）→ PNG書き出し <span class="num">1280×720</span>。下部 <span class="num">100〜120px</span> は字幕の安全地帯として空けます。</p>
+              <p>ミニキャラ付きモードのみ、右下にキャラ窓（既定 <span class="num">150×150</span>・右と下から<span class="num">44px</span>・角丸<span class="num">18px</span>）を予約します。</p>
+            </div>
+            <div>
+              <div class="slide-mock" aria-hidden="true">
+                <div class="slide-mock-top">
+                  <span class="slide-mock-res">1280 × 720 (16:9)</span>
+                  <span class="slide-mock-label">本文・図解エリア</span>
+                </div>
+                <div class="slide-mock-safe">字幕セーフゾーン<br>下部 100〜120px</div>
+                <div class="slide-mock-char">キャラ窓<br>任意</div>
+              </div>
+              <p class="mock-caption">書き出しスライドの配置イメージ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 確認② (B・C) / 確認① (A) -->
+        <div class="node node-gate">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+              </svg>
+              確認②（B・C）／ 確認①（A）
+            </span>
+            <h3>スライドと台本</h3>
+          </div>
+          <p>書き出した画像（スマホサイズでも読めるか）と台本を確認します。出発点A＋キャラ付きの場合は、基準画像もここで確認します。</p>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="phase-link" aria-hidden="true">
+      <svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="16" y1="2" x2="16" y2="30" vector-effect="non-scaling-stroke"/>
+        <polyline points="9,23 16,31 23,23" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <!-- ==================== PHASE 3 ==================== -->
+    <section class="phase" aria-labelledby="phase3-title">
+      <div class="phase-header">
+        <span class="phase-num">Phase 3</span>
+        <h2 id="phase3-title">音声・キャラ動画・字幕</h2>
+        <span class="phase-scope">工程2〜5</span>
+      </div>
+
+      <div class="stack">
+
+        <!-- 工程2 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 2</span>
+            <h3>声の確定と本編音声</h3>
+          </div>
+          <ol class="substeps">
+            <li>
+              <span class="sub-idx">1</span>
+              <span class="sub-body"><strong>TTS用原稿に整形</strong><span>表示用と文単位で1対1対応</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">2</span>
+              <span class="sub-body"><strong>声の候補（3〜5案）</strong><span>MP3/M4A・番号つきで試聴</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">3</span>
+              <span class="sub-body"><strong>声ファイル化</strong><span>選んだ録音を固定（.voice.gguf）</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">4</span>
+              <span class="sub-body"><strong>試し読みで速さ決定</strong><span>目安1.1〜1.2倍で比較</span></span>
+            </li>
+            <li>
+              <span class="sub-idx">5</span>
+              <span class="sub-body"><strong>本編を文ごとに生成</strong><span>文ごとの感情指示つき</span></span>
+            </li>
+          </ol>
+          <p class="inline-tip"><strong>ポイント：</strong>声を固定する唯一の方法は、候補の録音そのものを声ファイル化すること（言葉＋シードだけでは文ごとに別人になります）。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 確認③ (B・C) / 確認② (A) -->
+        <div class="node node-gate">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+              </svg>
+              確認③（B・C）／ 確認②（A）
+            </span>
+            <h3>声と話し方</h3>
+          </div>
+          <p>おまかせでは「声選び」と「試し読み」の<span class="num">2往復</span>。じっくりでは本編の読み確認もここで挟みます。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程3 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 3</span>
+            <h3>時間表と音声の連結</h3>
+          </div>
+          <p>文ごとの実測尺を測り、間（文間 <span class="num">0.2〜0.3秒</span> ／ スライド間 <span class="num">0.5秒</span>）を入れて連結版と時間表を作ります。</p>
+        </div>
+
+        <div class="arrow-v is-bypass-gap" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程4 + 標準モードのバイパスレーン -->
+        <div class="bypass-group">
+          <div class="bypass-fork" aria-hidden="true">
+            <span class="bypass-fork-left"></span>
+            <span class="bypass-fork-right"></span>
+          </div>
+
+          <div class="bypass-wrap">
+            <div class="bypass-rail">
+              <span class="bypass-rail-line" aria-hidden="true"></span>
+              <span class="bypass-rail-label">標準モードは<br>スキップ → 工程5</span>
+            </div>
+
+            <div class="node node-char">
+              <div class="node-top">
+                <span class="badge">工程 4・キャラ付きのみ</span>
+                <h3>ミニキャラ動画（小芝居クリップ）</h3>
+              </div>
+              <div class="inner-gate">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                  <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+                </svg>
+                <div><strong>生成開始前の関門：</strong>工程3の実測尺から必要総本数を算出し、再生成の余裕を含めて残枠と照合してから生成します（不足したら1本も作らず相談）。</div>
+              </div>
+              <p>基準画像＋固定の説明文でクリップ生成（口は閉じた笑顔で固定／頭 <span class="num">1.0秒</span> スキップ／接続は <span class="num">0.45秒</span> クロスフェード）。同じクリップで <span class="num">2回</span> 失敗・不採用になったら止めて相談します。</p>
+            </div>
+          </div>
+
+          <div class="bypass-merge" aria-hidden="true">
+            <span class="bypass-merge-left"></span>
+            <span class="bypass-merge-right"></span>
+            <span class="bypass-merge-head"></span>
+          </div>
+        </div>
+
+        <div class="arrow-v is-bypass-gap" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程5 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 5</span>
+            <h3>字幕データ</h3>
+          </div>
+          <p>実際に合成した文が正（表示用とTTS用の対応を照合）。SRT形式も保存します（出発点AでSRTのみの場合は焼き込みなし）。</p>
+          <ul class="spec-row">
+            <li><strong>フォント：</strong>32〜36px</li>
+            <li><strong>標準の1行：</strong>30〜34文字</li>
+            <li><strong>キャラ付きの1行：</strong>24〜28文字</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="phase-link" aria-hidden="true">
+      <svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="16" y1="2" x2="16" y2="30" vector-effect="non-scaling-stroke"/>
+        <polyline points="9,23 16,31 23,23" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <!-- ==================== PHASE 4 ==================== -->
+    <section class="phase" aria-labelledby="phase4-title">
+      <div class="phase-header">
+        <span class="phase-num">Phase 4</span>
+        <h2 id="phase4-title">合成・検証・完成</h2>
+        <span class="phase-scope">工程6〜8 → 完成</span>
+      </div>
+
+      <div class="stack">
+
+        <!-- 工程6 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 6</span>
+            <h3>合成（ffmpeg）</h3>
+          </div>
+          <p>スライド切替は時間表の累積時刻に合わせます（誤差 <span class="num">±0.1秒以内</span>）。キャラ付きは角丸マスク＋<span class="num">0.45秒</span> クロスフェードで合成。</p>
+          <ul class="spec-row">
+            <li><strong>解像度：</strong>1280×720（30fps）</li>
+            <li><strong>形式：</strong>H.264＋AAC</li>
+            <li><strong>スマホ互換：</strong>yuv420p＋faststart</li>
+          </ul>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程7 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 7</span>
+            <h3>検証</h3>
+          </div>
+          <p>尺（<span class="num">±1秒以内</span>）・音声の有無を機械確認。全スライドから字幕表示中のフレームを目視します（SRTのみの場合はSRTを確認）。中間ファイルは部分修正のため全部残します。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 確認④ (B・C) / 確認③ (A) -->
+        <div class="node node-gate">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 1.5L13 3.5V7.6C13 11 10.9 13.4 8 14.5C5.1 13.4 3 11 3 7.6V3.5L8 1.5Z"/>
+                <polyline points="5.6,8.1 7.3,9.8 10.6,6.4" stroke-linecap="round"/>
+              </svg>
+              確認④（B・C）／ 確認③（A）
+            </span>
+            <h3>完成動画（最終確認）</h3>
+          </div>
+          <p>最終視聴は製作者が行います。動きの滑らかさ・読みの自然さ・切り替えの間はAIには確認できません（気になる箇所だけの部分修正も可能です）。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 工程8 -->
+        <div class="node">
+          <div class="node-top">
+            <span class="badge">工程 8</span>
+            <h3>作ったあとの注意喚起</h3>
+          </div>
+          <p>配信先の都合（字幕ファイル、音量、容量制限、章分け、解像度の指定）は、完成を渡すときに短く伝えます。</p>
+        </div>
+
+        <div class="arrow-v" aria-hidden="true">
+          <svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="25" vector-effect="non-scaling-stroke"/>
+            <polyline points="7,20 12,26 17,20" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+
+        <!-- 完成 -->
+        <div class="node node-end">
+          <div class="node-top">
+            <span class="badge">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3,8.5 6.5,12 13,4.5"/>
+              </svg>
+              完成
+            </span>
+          </div>
+          <h3>MP4（＋字幕ファイル SRT）を渡す</h3>
+          <p>中間データを残しているため、スライド1枚やナレーション1文だけの差し替えもできます。</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>構成元：<code>muse-slidevideo/SKILL.md</code> および <code>flowchart.html</code></p>
+    <p>外部ファイル参照なし・単一HTML（レスポンシブ／ライト・ダーク両対応）</p>
+  </footer>
+
+</div>
+</body>
+</html>
