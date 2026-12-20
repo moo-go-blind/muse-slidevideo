@@ -1,5 +1,7 @@
 # muse-slidevideo
 
+![muse-slidevideo ロゴ](assets/logo.png)
+
 専門の動画編集ソフトを使わず、AI（Muse）との対話だけで「音声付きスライド動画」を作るためのSKILL（AI用の手順書）です。
 
 配信先の細かい仕様よりも、**まず1本を作り切ること**を優先した構成になっています。
